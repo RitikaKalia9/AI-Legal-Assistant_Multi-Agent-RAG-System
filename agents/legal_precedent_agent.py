@@ -3,7 +3,10 @@
 from crewai import Agent, LLM
 from tools.legal_precedent_search_tool import search_legal_precedents
 
-llm = LLM(model="groq/llama-3.3-70b-versatile", temperature=0)
+llm = LLM(
+    model="groq/openai/gpt-oss-120b",
+    temperature=0
+)
 
 legal_precedent_agent = Agent(
     role="Legal Precedent Agent",
