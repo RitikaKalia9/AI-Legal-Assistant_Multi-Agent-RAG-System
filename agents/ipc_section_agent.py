@@ -5,7 +5,7 @@ from tools.ipc_sections_search_tool import search_ipc_sections
 
 llm = LLM(
     model="groq/openai/gpt-oss-120b",
-    temperature=0
+    temperature=0.4
 )
 
 ipc_section_agent = Agent(
