@@ -2,7 +2,10 @@
 
 from crewai import Agent, LLM
 
-llm = LLM(model="groq/llama-3.3-70b-versatile", temperature=0.4)
+llm = LLM(
+    model="groq/openai/gpt-oss-120b",
+    temperature=0.4
+)
 
 legal_drafter_agent = Agent(
     role="Legal Document Drafting Agent",
