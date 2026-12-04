@@ -5,7 +5,7 @@ from crewai import Agent, LLM
 
 # agent specific LLM - can also be configured din .env file
 llm = LLM(
-    model="groq/llama-3.3-70b-versatile",
+    model="groq/openai/gpt-oss-120b",
     temperature=0
 )
 
