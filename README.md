@@ -47,7 +47,7 @@ User query (plain English)
 | Legal Precedent Agent | Finds and summarises precedent cases | `search_legal_precedents` (Tavily) | 0 |
 | Legal Drafter Agent | Drafts the final document from all prior outputs | — | 0.4 |
 
-All agents use `groq/llama-3.3-70b-versatile`.
+All agents use `groq/openai/gpt-oss-120b`.
 
 ---
 
