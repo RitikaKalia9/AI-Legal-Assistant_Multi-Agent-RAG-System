@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="./assets/banner (1).svg" alt="AI Legal Assistant: Multi-Agent RAG System" width="100%"/>
+<img src="./assests/banner (1).svg" alt="AI Legal Assistant: Multi-Agent RAG System" width="100%"/>
 
 # ⚖️ AI Legal Assistant
 
