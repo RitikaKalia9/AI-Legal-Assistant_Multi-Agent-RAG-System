@@ -13,7 +13,7 @@ A multi-agent legal assistant built with **CrewAI**. Describe a legal problem in
 - **Live precedent search** — Tavily search restricted to trusted Indian legal sources (Indian Kanoon)
 - **Document drafting** — produces a formal complaint / notice with facts, sections, and requested action
 - **Two interfaces** — Streamlit web app and a simple CLI script
-- **Fast LLM inference** — Llama 3.3 70B served via Groq
+- **Fast LLM inference** — groq/openai/gpt-oss-120b served via Groq
 
 ---
 
