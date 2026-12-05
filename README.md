@@ -2,8 +2,6 @@
 
 <img src="./assests/banner (1).svg" alt="AI Legal Assistant: Multi-Agent RAG System" width="100%"/>
 
-# ⚖️ AI Legal Assistant
-
 **Describe a legal problem in plain English. Four AI agents classify it, find the matching IPC sections, dig up precedent cases and draft a formal document, passing work along like a relay race.**
 
 ![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)
