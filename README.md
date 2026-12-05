@@ -1,65 +1,154 @@
-# ⚖️ AI Legal Assistant — Multi-Agent RAG System
+<div align="center">
 
-A multi-agent legal assistant built with **CrewAI**. Describe a legal problem in plain English and a pipeline of four specialised agents will classify the issue, find applicable **Indian Penal Code (IPC)** sections using a RAG vector database, search for relevant precedent cases, and draft a formal legal document (FIR / complaint / legal notice).
+<img src="./assets/banner.svg" alt="AI Legal Assistant: Multi-Agent RAG System" width="100%"/>
 
-> ⚠️ **Disclaimer:** This project is for educational and research purposes only. It is not a substitute for advice from a qualified lawyer. Outputs from LLMs may be inaccurate or incomplete — always verify with a legal professional.
+# ⚖️ AI Legal Assistant
+
+**Describe a legal problem in plain English. Four AI agents classify it, find the matching IPC sections, dig up precedent cases and draft a formal document, passing work along like a relay race.**
+
+![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![CrewAI](https://img.shields.io/badge/CrewAI-multi--agent-FF5A50?style=for-the-badge)
+![Groq](https://img.shields.io/badge/Groq-gpt--oss--120b-F55036?style=for-the-badge)
+![ChromaDB](https://img.shields.io/badge/ChromaDB-RAG-5B8DEF?style=for-the-badge)
+![Streamlit](https://img.shields.io/badge/Streamlit-UI-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)
+
+[**🚀 Live Demo**](https://ai-legal-assistantmulti-agent-rag-system-c5doqrxryprtuujlq5fyz.streamlit.app/) · [Quick start](#-quick-start) · [How it works](#-the-big-picture) · [The crew](#-meet-the-crew) · [Deploy](#-deploy) · [Safety](#-safety-notes)
+
+</div>
+
+> ⚠️ **Disclaimer:** This project is for educational and research purposes only. It is **not** legal advice and not a substitute for a qualified lawyer. LLM outputs can be inaccurate or incomplete, so always verify with a legal professional.
+
+---
+
+## 🌊 The big picture
+
+You give the crew a story. Each agent does one job and hands its result to the next, so every step builds on what came before.
+
+```mermaid
+flowchart TD
+    Q["🗣️ Your problem in plain English"] --> A
+    A["🧾 Case Intake Agent<br/>structured JSON: case type, domain, summary, entities, jurisdiction"] --> B
+    B["📚 IPC Section Agent<br/>top-3 sections from Chroma + HuggingFace embeddings"] --> C
+    C["🔎 Legal Precedent Agent<br/>Tavily search restricted to Indian Kanoon"] --> D
+    D["✍️ Legal Drafter Agent<br/>FIR / complaint / legal notice"] --> OUT["📄 Formal legal document"]
+```
 
 ---
 
 ## ✨ Features
 
-- **Multi-agent workflow** — four sequential agents, each with a focused role and shared context
-- **RAG over the IPC** — IPC sections stored in a Chroma vector DB with HuggingFace embeddings
-- **Live precedent search** — Tavily search restricted to trusted Indian legal sources (Indian Kanoon)
-- **Document drafting** — produces a formal complaint / notice with facts, sections, and requested action
-- **Two interfaces** — Streamlit web app and a simple CLI script
-- **Fast LLM inference** — groq/openai/gpt-oss-120b served via Groq
+| | Feature | Details |
+|---|---|---|
+| 🤝 | **Multi-agent workflow** | Four sequential agents, each with a focused role and shared context |
+| 📚 | **RAG over the IPC** | 575 IPC sections stored in Chroma with section and chapter metadata |
+| 🌐 | **Live precedent search** | Tavily search restricted to trusted Indian legal sources (Indian Kanoon) |
+| 📝 | **Document drafting** | Formal complaint or notice with facts, sections and requested action |
+| 🖥️ | **Two interfaces** | Streamlit web app and a simple CLI script |
+| ⚡ | **Fast inference** | `groq/openai/gpt-oss-120b` served through Groq |
 
 ---
 
-## 🏗️ Architecture
+## 🧭 Meet the crew
 
-```
-User query (plain English)
-        │
-        ▼
-┌──────────────────┐   structured JSON (case type, domain, summary, entities, jurisdiction)
-│ Case Intake Agent│
-└────────┬─────────┘
-         ▼
-┌──────────────────┐   top-3 IPC sections  ◄── Chroma vector DB (ipc.json + HF embeddings)
-│ IPC Section Agent│
-└────────┬─────────┘
-         ▼
-┌──────────────────────┐   precedent summary  ◄── Tavily search (indiankanoon.org)
-│ Legal Precedent Agent│
-└────────┬─────────────┘
-         ▼
-┌────────────────────────┐
-│ Legal Drafter Agent    │ ──► Formal legal document
-└────────────────────────┘
-```
+| # | Agent | Job | Tool | Temp |
+|---|---|---|---|---|
+| 1 | 🧾 **Case Intake Agent** | Classifies the issue into structured JSON | none | 0 |
+| 2 | 📚 **IPC Section Agent** | Retrieves the 3 most relevant IPC sections | `search_ipc_sections` (Chroma) | 0.3 |
+| 3 | 🔎 **Legal Precedent Agent** | Finds and summarises precedent cases | `search_legal_precedents` (Tavily) | 0 |
+| 4 | ✍️ **Legal Drafter Agent** | Drafts the final document from all earlier outputs | none | 0.4 |
 
-| Agent | Role | Tool | Temp |
-|---|---|---|---|
-| Case Intake Agent | Classifies the issue into structured JSON | — | 0 |
-| IPC Section Agent | Retrieves the 3 most relevant IPC sections | `search_ipc_sections` (Chroma) | 0.3 |
-| Legal Precedent Agent | Finds and summarises precedent cases | `search_legal_precedents` (Tavily) | 0 |
-| Legal Drafter Agent | Drafts the final document from all prior outputs | — | 0.4 |
-
-All agents use `groq/openai/gpt-oss-120b`.
+All agents use `groq/openai/gpt-oss-120b`. Low temperatures keep the factual steps stable, and the drafter gets a little more freedom for wording.
 
 ---
 
-## 📁 Project Structure
+## 💡 Example
+
+**Input**
+
+> A man broke into my house at night while my family was sleeping. He stole jewelry and cash from our bedroom. When I confronted him, he threatened me with a knife and ran away. We reported it to the police, but I'm not sure which legal charges should be filed under IPC.
+
+**What comes back**
+
+- 🧾 Case classification: criminal law (house-breaking, theft, criminal intimidation)
+- 📚 Top 3 relevant IPC sections with chapter and text
+- 🔎 Summary of related precedents from Indian Kanoon
+- 📄 A formal complaint draft with parties, facts, applicable sections and the action requested
+
+More examples live in [`sample_inputs.txt`](./sample_inputs.txt).
+
+---
+
+## 🚀 Quick start
+
+### Prerequisites
+
+- Python 3.10+
+- A free [Groq API key](https://console.groq.com/keys)
+- A [Tavily API key](https://tavily.com/)
+
+### 1. Clone and install
+
+```bash
+git clone https://github.com/RitikaKalia9/AI-Legal-Assistant_Multi-Agent-RAG-System.git
+cd AI-Legal-Assistant_Multi-Agent-RAG-System
+
+python -m venv venv
+source venv/bin/activate        # Windows: venv\Scripts\activate
+
+python -m pip install -r requirements.txt
+```
+
+### 2. Add your keys
+
+Copy `env_template.txt` to `.env` and fill it in (never commit `.env`):
+
+```env
+GROQ_API_KEY=your_groq_api_key
+TAVILY_API_KEY=your_tavily_api_key
+IPC_JSON_PATH=./ipc.json
+PERSIST_DIRECTORY_PATH=./chroma_vectordb
+IPC_COLLECTION_NAME=ipc_collection
+```
+
+| Variable | What it does |
+|---|---|
+| `GROQ_API_KEY` | LLM inference via Groq |
+| `TAVILY_API_KEY` | Precedent web search |
+| `IPC_JSON_PATH` | Path to the IPC JSON dataset |
+| `PERSIST_DIRECTORY_PATH` | Where the Chroma DB is stored |
+| `IPC_COLLECTION_NAME` | Chroma collection name |
+
+### 3. Build the vector database (one time)
+
+```bash
+python ipc_vectordb_builder.py
+python query_vectordb.py        # optional: check that retrieval works
+```
+
+> `query_vectordb.py` reads `PERSIST_DIRECTORY_NAME` (a folder name) and uses the hard-coded collection `ipc_collection`. Add `PERSIST_DIRECTORY_NAME=chroma_vectordb` to `.env` or edit the script to use `PERSIST_DIRECTORY_PATH`.
+
+### 4. Run it
+
+```bash
+python -m streamlit run app.py     # web app
+python main.py                     # command line (edit user_input in main.py)
+```
+
+> If `pip.exe` or `streamlit.exe` is blocked on Windows, always call them through `python -m`.
+
+---
+
+## 📁 Project structure
 
 ```
-.
+AI-Legal-Assistant_Multi-Agent-RAG-System/
+├── assets/
+│   └── banner.svg
 ├── app.py                      # Streamlit web UI
 ├── main.py                     # CLI entry point (runs a sample case)
 ├── crew.py                     # Crew definition (agents + tasks)
-├── ipc_vectordb_builder.py     # Builds the Chroma vector DB from ipc.json
-├── query_vectordb.py           # Quick script to test vector DB retrieval
+├── ipc_vectordb_builder.py     # Builds the Chroma DB from ipc.json
+├── query_vectordb.py           # Quick retrieval test
 ├── ipc.json                    # IPC dataset (chapter, section, title, description)
 ├── sample_inputs.txt           # Example queries
 ├── env_template.txt            # Template for environment variables
@@ -81,114 +170,58 @@ All agents use `groq/openai/gpt-oss-120b`.
 
 ---
 
-## 🚀 Getting Started
+## ☁️ Deploy
 
-### Prerequisites
+1. Push the repo to GitHub and sign in at [share.streamlit.io](https://share.streamlit.io).
+2. Click **Create app**, pick the repo and branch `main`, and set **Main file path** to `app.py`.
+3. In **Advanced settings** choose Python 3.12 and add secrets:
+   ```toml
+   GROQ_API_KEY = "your_groq_key"
+   TAVILY_API_KEY = "your_tavily_key"
+   ```
+4. Click **Deploy**. Later pushes redeploy automatically.
 
-- Python 3.10+
-- A [Groq API key](https://console.groq.com/)
-- A [Tavily API key](https://tavily.com/)
+**Heads up**
 
-### 1. Clone and install
-
-```bash
-git clone <your-repo-url>
-cd AI-Legal-Assistant_Multi-Agent-RAG-System
-
-python -m venv venv
-source venv/bin/activate        # Windows: venv\Scripts\activate
-
-pip install -r requirements.txt
-```
-
-### 2. Configure environment variables
-
-Create a `.env` file in the project root (use `env_template.txt` as a guide):
-
-```env
-GROQ_API_KEY=your_groq_api_key
-TAVILY_API_KEY=your_tavily_api_key
-IPC_JSON_PATH=./ipc.json
-PERSIST_DIRECTORY_PATH=./chroma_vectordb
-IPC_COLLECTION_NAME=ipc_collection
-```
-
-| Variable | Description |
-|---|---|
-| `GROQ_API_KEY` | Key for LLM inference via Groq |
-| `TAVILY_API_KEY` | Key for precedent web search |
-| `IPC_JSON_PATH` | Path to the IPC JSON dataset |
-| `PERSIST_DIRECTORY_PATH` | Where the Chroma DB is stored |
-| `IPC_COLLECTION_NAME` | Chroma collection name |
-
-### 3. Build the vector database (one-time)
-
-```bash
-python ipc_vectordb_builder.py
-```
-
-Optionally verify retrieval:
-
-```bash
-python query_vectordb.py
-```
-
-> Note: `query_vectordb.py` reads `PERSIST_DIRECTORY_NAME` (a folder name relative to the project) and uses the hard-coded collection `ipc_collection`. Add `PERSIST_DIRECTORY_NAME=chroma_vectordb` to your `.env` to use it, or update the script to use `PERSIST_DIRECTORY_PATH`.
-
-### 4. Run
-
-**Web app (Streamlit):**
-
-```bash
-streamlit run app.py
-```
-
-**Command line:**
-
-```bash
-python main.py
-```
-
-Edit the `user_input` string in `main.py` to try your own case.
+- Keys in Secrets are shared by every visitor and use your Groq and Tavily quota. For public apps, let visitors paste their own keys.
+- Build the Chroma DB at startup or commit the persisted folder, since the cloud filesystem is not permanent.
+- CrewAI plus embeddings is heavy. If the free tier runs out of memory, try Hugging Face Spaces (Docker) or Render.
 
 ---
 
-## 💡 Example
+## 🛡️ Safety notes
 
-**Input**
-
-> A man broke into my house at night while my family was sleeping. He stole jewelry and cash from our bedroom. When I confronted him, he threatened me with a knife and ran away. We reported it to the police, but I'm not sure which legal charges should be filed under IPC.
-
-**Output (summary)**
-
-1. Case classification (criminal law — house-breaking, theft, criminal intimidation)
-2. Top 3 relevant IPC sections with chapter and text
-3. Summary of related precedents from Indian Kanoon
-4. A formal complaint draft with parties, facts, applicable sections, and request for action
-
-More examples are in `sample_inputs.txt`.
+- Output is a **draft for learning**, never a filed document or legal advice.
+- Check every section number and case citation against official sources before relying on it.
+- Never paste real personal data, passwords or API keys into your queries.
+- Precedent results come from live web search and may be incomplete or off-topic.
 
 ---
 
-## 🧰 Tech Stack
+## ⚠️ Known limitations
 
-- [CrewAI](https://github.com/crewAIInc/crewAI) — multi-agent orchestration
-- [Groq](https://groq.com/) — Llama 3.3 70B inference
-- [ChromaDB](https://www.trychroma.com/) + [LangChain](https://www.langchain.com/) — vector store and retrieval
-- [HuggingFace sentence-transformers](https://www.sbert.net/) — embeddings
-- [Tavily](https://tavily.com/) — web search for precedents
-- [Streamlit](https://streamlit.io/) — UI
+- **IPC is outdated for new cases.** The Indian Penal Code was replaced by the Bharatiya Nyaya Sanhita (BNS) for offences on or after 1 July 2024. This project covers the IPC only, so use it for learning or older cases.
+- Only a single run at a time per server is recommended on the free tier.
+- Groq and Tavily free-tier rate limits apply.
+- Civil law and non-IPC statutes are not covered yet.
+- Retrieval accuracy has not been formally evaluated.
 
 ---
 
-## 🛣️ Possible Improvements
+## 🧰 Tech stack
 
-- Add BNS / BNSS / CrPC datasets
-- Cache the vector store and embeddings
-- Show each agent's intermediate output in the Streamlit UI
-- Export the drafted document to PDF / DOCX
-- Add more trusted legal sources and civil-law coverage
-- Add evaluation tests for retrieval accuracy
+Python · CrewAI · LiteLLM · Groq (`gpt-oss-120b`) · ChromaDB · LangChain · HuggingFace sentence-transformers · Tavily · Streamlit
+
+---
+
+## 🛣️ Roadmap
+
+- [ ] Add BNS / BNSS / CrPC datasets
+- [ ] Cache the vector store and embeddings
+- [ ] Show each agent's intermediate output in the Streamlit UI
+- [ ] Export the drafted document to PDF / DOCX
+- [ ] Add more trusted legal sources and civil-law coverage
+- [ ] Add evaluation tests for retrieval accuracy
 
 ---
 
@@ -196,4 +229,8 @@ More examples are in `sample_inputs.txt`.
 
 Issues and pull requests are welcome. Please open an issue first to discuss major changes.
 
+<div align="center">
 
+Built to learn how agents reason, hand off work and stay accountable. ✨
+
+</div>
